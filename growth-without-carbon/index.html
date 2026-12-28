@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Growth without carbon</title>
+<meta name="claude:search" content="An interactive research page on whether countries can grow their economies while cutting CO2, also called decoupling. A bubble chart of 151 countries can be redrawn for any period from 1990 to 2022, by territorial or consumption emissions, with a profile of each country, regression results, robustness checks and a full table. Dark navy with teal, gold and pink.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--band:#122052;--ink:#f3f5ff;--soft:#b9c2e4;--line:#2b3a70;--absolute:#1fa8b8;--relative:#c1921a;--coupled:#e0407a;--shrinking:#7582ab;--nodata:#4a5682;--co2:#e07a3a;--cons:#8f7bf0}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(28px,4vw,60px) max(16px,calc((100vw - 1240px)/2),4vw)}
+.alt{background:var(--band)}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px);font-weight:800;max-width:20em}
+h2{font-size:clamp(25px,3vw,36px);font-weight:800;max-width:24em}
+h3{font-size:19px;font-weight:700}
+p{max-width:68ch;margin:12px 0}
+.soft{color:var(--soft)}a{color:#8fdbe4}
+header{padding-bottom:20px}
+#controls{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 14px}
+label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+select,button{font:inherit;color:var(--ink);background:var(--band);border:1px solid #4a5c9c;border-radius:6px;min-height:44px;padding:0 12px}
+select{max-width:100%}button{cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:24px}
+svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit;font-size:13px;fill:var(--soft)}svg .hi{fill:var(--ink);font-weight:500}svg .halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;font-weight:700}
+#scatter{height:clamp(380px,46vw,540px);touch-action:pan-y;cursor:pointer}
+#counts{display:grid;gap:8px;align-content:start}
+#counts button{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;text-align:left;padding:8px 12px;line-height:1.25}
+#counts button small{display:block;font-size:13px;color:var(--soft)}
+#counts b{font:800 30px "Red Hat Display",sans-serif}
+#counts button[aria-pressed=true]{background:#24357a;border-color:#fff}
+i.dot{width:14px;height:14px;border-radius:50%;display:inline-block}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,4vw,56px);margin-top:24px}
+#lines{height:300px}
+.bars{display:grid;gap:12px;margin:16px 0}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 6.2em;gap:10px;align-items:center;font-size:15px}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+#trade .bar{grid-template-columns:minmax(0,6.5em) minmax(0,1fr) 7.6em}#trade b{white-space:nowrap}
+.track{position:relative;height:18px}
+.track i{position:absolute;height:100%}.track s{position:absolute;top:-6px;bottom:-6px;width:1px;background:#6d7db8}
+.track u{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;border-radius:50%}
+.track em{position:absolute;top:8px;height:2px;background:var(--soft)}
+.grid{display:grid;grid-template-columns:4.5em repeat(3,minmax(0,1fr));gap:2px;margin-top:16px;max-width:520px;text-align:center}
+.grid>*{padding:11px 4px}.grid .c{font:700 20px "Red Hat Display",sans-serif}
+.grid .base{outline:3px solid #fff;outline-offset:-3px}
+.big{font:800 clamp(46px,7vw,84px)/1 "Red Hat Display",sans-serif;margin:8px 0}
+.scroll{overflow-x:auto;max-height:560px;overflow-y:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--band);z-index:1;padding-block:0}th button{padding:0;border:0;background:none;width:100%;text-align:inherit;font-weight:700;font-size:14px}
+th:is(:first-child,:last-child),td:is(:first-child,:last-child){text-align:left}
+td .dot{margin-right:8px;width:11px;height:11px}
+tbody tr{cursor:pointer}tbody tr:hover{background:#1c2c68}
+#tip{position:fixed;pointer-events:none;background:#fff;color:#0b1433;padding:9px 12px;border-radius:6px;font-size:14px;line-height:1.4;max-width:250px;z-index:5;white-space:pre-line}
+ul{padding-left:20px;max-width:72ch}li{margin:8px 0}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--soft)}.key .dot{width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+@media(max-width:820px){.main,.two{grid-template-columns:minmax(0,1fr)}#counts{grid-template-columns:repeat(2,minmax(0,1fr))}#controls label{flex:1 1 130px}#controls select{width:100%}}
+@media(max-width:600px){table{font-size:13px}th,td{padding-inline:6px;white-space:normal}th button{font-size:13px;line-height:1.2}td:last-child{white-space:nowrap}.bar{grid-template-columns:minmax(0,7em) minmax(0,1fr) 5.4em;font-size:14px}#counts button{padding:8px;gap:7px}#counts b{font-size:24px}}
+</style></head><body>
+<header>
+<h1>26 countries have grown their economies while cutting CO₂</h1>
+<p>That is 26 of the 113 countries with trade-adjusted data. From 2000 to 2022 their GDP trended up while CO₂ trended down, both inside their borders and in everything they consumed. Change the period below to test the result yourself.</p>
+<div id="controls">
+<label>From<select id="from"></select></label><label>To<select id="to"></select></label>
+<label>Emissions counted<select id="measure"><option value="co2">Made inside the country</option><option value="cons">In what it consumes</option></select></label>
+<label>Country<select id="country"></select></label></div>
+<div class="main"><svg id="scatter" role="img" aria-label="Bubble chart of GDP growth against CO2 growth for each country. The full table is at the end of the page."></svg><div id="counts"></div></div>
+<p class="soft" id="note" aria-live="polite"></p>
+</header>
+<section class="alt"><h2 id="cname"></h2><p id="csum"></p>
+<div class="two"><div><h3 id="ltitle"></h3><svg id="lines" role="img" aria-label="Line chart of GDP and CO2 indexed to 100 in the first year"></svg></div>
+<div><h3>What pushed its emissions up or down</h3><div class="bars" id="kaya"></div><p class="soft" id="kayanote"></p></div></div></section>
+<section><h2>Using less energy per dollar did most of the work</h2>
+<div class="two"><div><p>Among the 26, more people and higher incomes would have added about <span id="up"></span> billion tonnes of CO₂ a year by 2022. Using less energy per dollar of GDP more than cancelled that. Cleaner fuels removed about a third as much again.</p><p class="soft">Lower energy per dollar covers better technology, but also a shift from factories to services. This split can't separate the two.</p></div>
+<div><h3>Change in the 26 countries' annual CO₂, 2000 to 2022</h3><div class="bars" id="kaya26"></div></div></div></section>
+<section class="alt"><h2>For seven countries, the cut disappears once imports are counted</h2>
+<div class="two"><div><p>A country can lower its own emissions by buying goods made elsewhere. Of the 33 countries that cut emissions at home and have trade data, seven show rising emissions in what they consume.</p><p>So offshoring matters, but it does not explain away the other 26.</p></div>
+<div><div class="key"><span><i class="dot" style="background:var(--co2)"></i>Made inside the country</span><span><i class="dot" style="background:var(--cons)"></i>In what it consumes</span></div><div class="bars" id="trade"></div><p class="soft">CO₂ trend per year, 2000 to 2022. The vertical line marks zero.</p></div></div></section>
+<section><h2>Year to year, growth still raises emissions at every income level</h2>
+<div class="two"><div><p>In years when GDP per person grew 1% faster than usual for a country, its CO₂ per person typically grew about 0.5% faster. The estimate is similar for poorer, middle and richer countries.</p><p>So the 26 did not break the link between growth and emissions. Their emissions had a downward trend strong enough to outweigh it.</p>
+<p class="soft">One country can mislead here. Kuwait's burning oil wells in 1991 multiplied its CO₂ almost 13-fold as GDP collapsed. Including it drags the estimate to 0.19 and makes it statistically uninformative, so the other rows leave it out.</p></div>
+<div><h3>Extra CO₂ growth that goes with 1% extra GDP growth</h3><div class="bars" id="elas"></div><p class="soft">Per person, with 95% intervals. The vertical line marks zero.</p></div></div></section>
+<section class="alt"><h2>The pace is slow, and getting rich is no guarantee</h2>
+<div class="two"><div><p class="big">48 years</p><p>That is how long the typical country among the 26 would take to halve its CO₂ at its 2000–2022 pace of about 1.4% a year.</p></div>
+<div><p class="big">$33,000</p><p>The income per person at which emissions stop rising with income in a fitted curve. The 95% range runs from $18,000 to $62,000, and only 19% of countries were above the estimate in 2022. That is too vague to promise that growth alone will fix emissions.</p></div></div></section>
+<section><h2>The answer holds across 14 different periods</h2>
+<div class="two"><div><p>Picking convenient years is the easiest way to get a flattering result. These cells count the countries that decoupled on both measures under each choice of start and end year.</p><p>The count ranges from 17 to 33. The outlined cell is the headline period. For 20 of the 26 headline countries, both declines are also statistically clear at the 95% level.</p></div>
+<div class="grid" id="sens"></div></div></section>
+<section class="alt"><h2>Every country, for the period you chose</h2><div class="scroll"><table><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table></div></section>
+<footer><h2>How this was done, and what it can't tell you</h2><ul>
+<li><b>Data.</b> <a href="https://github.com/owid/co2-data">Our World in Data's CO₂ dataset</a>, which combines the Global Carbon Budget (emissions) and the Maddison Project Database 2023 (GDP in 2011 international dollars). GDP ends in 2022.</li>
+<li><b>Countries.</b> 151 with at least 1 million people and complete data, covering 99% of national CO₂. Eight larger-population countries lack GDP data: East Timor, Eritrea, Namibia, Papua New Guinea, Somalia, South Sudan, Sudan and the United Arab Emirates.</li>
+<li><b>Trends.</b> Growth rates are fitted through every year, so one odd start or end year matters less. Any upward GDP trend counts as growth, even a weak one such as Italy's.</li>
+<li><b>Regressions.</b> Country and year effects, with standard errors clustered by country. The yearly model uses growth rates; the income curve uses levels. Both show association, not proof of cause.</li>
+<li><b>Drivers.</b> A Kaya identity split with the LMDI method, whose four parts add up exactly to the change.</li>
+<li><b>Not covered.</b> Land use, other greenhouse gases, and international flights and shipping. Consumption emissions are themselves modelled estimates. Norway cut emissions at home but has no trade data here, so it is not among the 26.</li>
+<li><b>War and borders.</b> Ukraine's fall partly reflects conflict and lost territory, not only cleaner growth.</li></ul></footer>
+<div id="tip" hidden></div>
+<script src="model.js"></script><script src="app.js"></script></body></html>
