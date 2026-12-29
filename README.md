@@ -1,6 +1,6 @@
 # Portfolio of Md. Redwan Mojumdar
 
-**Live site:** https://mdredwanmojumdar-wq.github.io/
+**Live site:** https://md-redwan-mojumdar.github.io/
 
 | File | What it is |
 |---|---|
